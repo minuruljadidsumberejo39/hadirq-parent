@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>PD HadirQ</title>
+    <meta name="theme-color" content="#16a085">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script>
+        // --- KONFIGURASI GITHUB PAGES / EXTERNAL HOST ---
+        // Ganti URL ini dengan URL Web App Apps Script PARENT Anda
+        var GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzShEGUP358j8ALiyZTILCrLinzu89v1SdVcBAUAf9R0FzvXB1fmCv46-l0N2tochvCog/exec";
+
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+            console.log("Menjalankan mode External Host (Github Pages)");
+            window.google = {
+                script: {
+                    get run() {
+                        var callData = { _success: null, _failure: null };
+                        return new Proxy(callData, {
+                            get: function (target, prop, receiver) {
+                                if (prop === 'withSuccessHandler') return function (cb) { target._success = cb; return receiver; };
+                                if (prop === 'withFailureHandler') return function (cb) { target._failure = cb; return receiver; };
+                                return function (...args) {
+                                    fetch(GAS_WEB_APP_URL, {
+                                        method: 'POST', redirect: 'follow',
+                                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                        body: JSON.stringify({ action: prop, params: args })
+                                    })
+                                        .then(res => res.json())
+                                        .then(data => {
+                                            if (data.error) { if (target._failure) target._failure(new Error(data.error)); else console.error("GAS Error:", data.error); }
+                                            else { if (target._success) target._success(data.result); }
+                                        })
+                                        .catch(err => { if (target._failure) target._failure(err); else console.error("Network Error:", err); });
+                                };
+                            }
+                        });
+                    }
+                }
+            };
+            if (typeof google === 'undefined') {
+                var google = window.google;
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #14b8a6;
+            --bg: #0f172a;
+            --card: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+
+            /* Legacy compatibility */
+            --bg-main: var(--bg);
+            --text-dark: var(--text);
+            --text-medium: var(--text-dim);
+            --text-light: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            height: 100%;
+            height: -webkit-fill-available;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Animated Blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        .blob-1 {
+            width: 200px;
+            height: 200px;
+            background: var(--primary);
+            top: -50px;
+            right: -20px;
+            opacity: 0.2;
+        }
+
+        .blob-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--secondary);
+            bottom: -50px;
+            left: -20px;
+            opacity: 0.2;
+        }
+
+        /* --- LAYOUT --- */
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding: 0 12px;
+            background: transparent;
+        }
+
+        .page {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-main);
+        }
+
+        #dashboard-page {
+            height: 100vh;
+            height: 100svh;
+            height: -webkit-fill-available;
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- CARD STYLES --- */
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- LOGIN PAGE --- */
+        #login-page {
+            background: var(--bg-main);
+        }
+
+        .login-header {
+            padding: 40px 24px 60px 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .brand-logo h1 {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -1.5px;
+        }
+
+        .brand-logo h1 span {
+            color: var(--primary);
+        }
+
+        .brand-logo p {
+            color: var(--text-dim);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Logo Box - positioned below header */
+        .logo-box {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            background: var(--card);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 10;
+            animation: logoEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .logo-box img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            display: block;
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        .logo-fallback {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        .login-content {
+            padding: 60px 24px 30px 24px;
+        }
+
+        .login-card {
+            padding: 28px 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-medium);
+            margin-bottom: 10px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px 18px;
+            font-size: 15px;
+            font-family: 'Poppins', sans-serif;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-main:active {
+            transform: translateY(0);
+        }
+
+        .btn-sub {
+            background: var(--bg-main);
+            color: var(--text-medium);
+            border: 2px solid #e8e8ef;
+            margin-top: 12px;
+        }
+
+        .btn-sub:hover {
+            background: #f0f0f5;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* --- ALERTS --- */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert-ok {
+            background: #e8f8f0;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+
+        .alert-err {
+            background: #fdeaea;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- DASHBOARD HEADER --- */
+        .dashboard-header {
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.15) 0%, transparent 100%);
+            padding: 24px 12px 20px 12px;
+            color: white;
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .header-icon img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .header-icon .logo-fallback {
+            width: 24px;
+            height: 24px;
+            font-size: 14px;
+            border-radius: 6px;
+        }
+
+        .user-info h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-info p {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 1px;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* --- DASHBOARD CONTENT --- */
+        .dashboard-content {
+            flex: 1;
+            padding: 14px;
+            background: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* --- STATS GRID --- */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            padding: 14px 8px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(5px);
+        }
+
+        .stat-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            margin: 0 auto 8px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- Custom Card Colors (Clean Indigo) --- */
+        .stat-hadir .stat-icon {
+            color: var(--success);
+        }
+
+        .stat-sakit .stat-icon {
+            color: var(--warning);
+        }
+
+        .stat-ijin .stat-icon {
+            color: #3498db;
+        }
+
+        .stat-alpha .stat-icon {
+            color: var(--danger);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+
+        .stat-name {
+            font-size: 9px;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-dim);
+            letter-spacing: 0.5px;
+        }
+
+        /* --- INFO GRID --- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .compact-card {
+            padding: 16px;
+            border-radius: 18px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .compact-card:nth-child(1) {
+            border-left: 4px solid var(--primary);
+        }
+
+        .compact-card:nth-child(2) {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .compact-card h3 {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.8px;
+            padding: 4px 8px;
+            background: var(--glass);
+            border-radius: 6px;
+            width: fit-content;
+        }
+
+        .compact-card p {
+            font-size: 12px;
+            margin-bottom: 4px;
+            color: var(--text-medium);
+        }
+
+        .compact-card strong {
+            font-size: 15px;
+            color: var(--text-dark);
+            display: block;
+            font-weight: 600;
+        }
+
+        /* --- INFO SLIDER --- */
+        .info-slider-container {
+            margin-top: 14px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            height: 160px;
+            flex-shrink: 0;
+        }
+
+        .info-slides {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 5;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: white;
+            width: 16px;
+            border-radius: 4px;
+        }
+
+        /* --- STATUS BADGE --- */
+        .status-badge {
+            font-weight: 600;
+            font-size: 10px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            display: inline-block;
+        }
+
+        .bg-hadir {
+            background: #e8f8f0;
+            color: #27ae60;
+        }
+
+        .bg-sakit {
+            background: #fef9e7;
+            color: #d4a017;
+        }
+
+        .bg-ijin {
+            background: #ebf5fb;
+            color: #2980b9;
+        }
+
+        .bg-alpha {
+            background: #fdeaea;
+            color: #c0392b;
+        }
+
+        .bg-empty {
+            background: #f5f5f8;
+            color: var(--text-light);
+        }
+
+        /* --- RIWAYAT SECTION --- */
+        .riwayat-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .table-wrapper {
+            flex: 1;
+            border-radius: 18px;
+            overflow: hidden;
+            background: var(--card);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-scroll {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .table-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .table-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .table-scroll::-webkit-scrollbar-thumb:hover {
+            background: #cbd5e0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background: rgba(99, 102, 241, 0.1);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 10;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 10px;
+            color: #2c3e50;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+            background: #f1f5f9;
+            /* Soft blue-grey background */
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f5f5f8;
+            color: var(--text-medium);
+        }
+
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-main);
+        }
+
+        /* --- LOADING SPINNER --- */
+        .loading-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- OTP INPUT --- */
+        .otp-input {
+            text-align: center;
+            letter-spacing: 10px;
+            font-weight: 800;
+            font-size: 26px;
+        }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 600px) {
+            .container {
+                max-width: 100% !important;
+                box-shadow: none;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .stat-box {
+                padding: 12px 6px;
+            }
+
+            .stat-icon {
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
+            }
+
+            .stat-name {
+                font-size: 8px;
+            }
+
+            .dashboard-header {
+                padding: 16px;
+            }
+
+            .user-info h2 {
+                font-size: 14px;
+                color: var(--text);
+            }
+
+            .dashboard-content {
+                padding: 12px;
+                gap: 12px;
+                background: transparent;
+            }
+
+            .compact-card {
+                padding: 14px;
+            }
+
+            .brand-logo h1 {
+                font-size: 32px;
+                color: var(--text);
+            }
+
+            .login-header {
+                padding: 24px 20px 40px 20px;
+            }
+
+            .logo-box {
+                width: 70px;
+                height: 70px;
+                bottom: -35px;
+            }
+
+            .logo-box img {
+                width: 50px;
+                height: 50px;
+            }
+
+            .login-content {
+                padding: 50px 20px 20px 20px;
+            }
+        }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d0d0d8;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Animations */
+        @keyframes logoEntrance {
+            0% {
+                transform: translateX(-50%) translateY(20px) scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateX(-50%) translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes logoPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        .header-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .header-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- --- PAGE 1: LOGIN --- -->
+        <div id="login-page" class="page">
+            <div class="login-header">
+                <div class="brand-logo">
+                    <h1>HADIR<span>Q</span></h1>
+                    <p>Pantau Kehadiran Buah Hati Anda</p>
+                </div>
+                <!-- Logo Box with Fallback Mechanism -->
+                <div class="logo-box">
+                    <img src="https://lh3.googleusercontent.com/d/1gSod4tGkCflOpZpyw8WkkZNcf8rq-Z3J" alt="HadirQ Logo"
+                        onerror="handleImageError(this)">
+                </div>
+            </div>
+
+            <div class="login-content">
+                <div id="login-form">
+                    <div class="login-card card">
+                        <div id="login-alert" class="alert hidden"></div>
+
+                        <div class="input-group">
+                            <label class="form-label">📱 Nomor WhatsApp Orang Tua</label>
+                            <input type="tel" id="phone" class="input-field" placeholder="628xxxxxxxxx" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="form-label">🎓 Nomor Induk Siswa (NIS)</label>
+                            <input type="text" id="nis" class="input-field" placeholder="Masukkan NIS anak" required>
+                        </div>
+
+                        <button type="button" id="send-otp-btn" class="btn btn-main">
+                            Minta Kode OTP
+                        </button>
+                    </div>
+                </div>
+
+                <div id="otp-form" class="hidden">
+                    <div class="login-card card">
+                        <div class="input-group">
+                            <label class="form-label">🔢 Masukkan Kode OTP</label>
+                            <input type="text" id="otp" class="input-field otp-input" placeholder="••••••" maxlength="6"
+                                required>
+                        </div>
+
+                        <button type="button" id="verify-otp-btn" class="btn btn-main">
+                            Masuk ke Dashboard
+                        </button>
+
+                        <button type="button" id="resend-otp-btn" class="btn btn-sub">
+                            Kirim Ulang Kode
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- --- PAGE 2: DASHBOARD --- -->
+        <div id="dashboard-page" class="page hidden">
+            <div class="dashboard-header">
+                <div class="header-content">
+                    <div class="header-brand">
+                        <div class="header-icon">
+                            <img src="https://lh3.googleusercontent.com/d/1gSod4tGkCflOpZpyw8WkkZNcf8rq-Z3J" alt="Logo"
+                                onerror="handleImageError(this)">
+                        </div>
+                        <div class="user-info">
+                            <h2>Assalamualaikum, Bapak/Ibu</h2>
+                            <p>Dashboard Presensi HadirQ</p>
+                        </div>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Keluar</button>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <div class="stats-container">
+                    <div class="stat-box card stat-hadir">
+                        <div class="stat-icon">✓</div>
+                        <div class="stat-value" id="stat-hadir">0</div>
+                        <div class="stat-name">Hadir</div>
+                    </div>
+                    <div class="stat-box card stat-sakit">
+                        <div class="stat-icon">🤒</div>
+                        <div class="stat-value" id="stat-sakit">0</div>
+                        <div class="stat-name">Sakit</div>
+                    </div>
+                    <div class="stat-box card stat-ijin">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-value" id="stat-ijin">0</div>
+                        <div class="stat-name">Ijin</div>
+                    </div>
+                    <div class="stat-box card stat-alpha">
+                        <div class="stat-icon">✗</div>
+                        <div class="stat-value" id="stat-alpha">0</div>
+                        <div class="stat-name">Alpha</div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="compact-card card">
+                        <h3>👤 Siswa</h3>
+                        <p><strong id="student-name">...</strong></p>
+                        <p><span id="student-nis"></span> • <span id="student-class"></span></p>
+                    </div>
+                    <div class="compact-card card">
+                        <h3>📅 Hari Ini</h3>
+                        <p><span id="today-status" class="status-badge bg-empty">...</span></p>
+                        <p id="today-time" style="font-size: 11px; margin-top: 6px;">-</p>
+                    </div>
+                </div>
+
+                <div class="riwayat-section">
+                    <div class="section-title">📋 Riwayat Presensi</div>
+                    <div class="table-wrapper">
+                        <div class="table-scroll">
+                            <table id="riwayat-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Status</th>
+                                        <th>Masuk</th>
+                                        <th>Pulang</th>
+                                        <th>Ket</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riwayat-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Madrasah Slider -->
+                <div id="slider-container" class="info-slider-container hidden">
+                    <div class="info-slides" id="info-slides">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="slider-dots" id="slider-dots">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL STATE ---
+        let currentSession = null;
+        let studentData = null;
+
+        /**
+         * Handle image loading error by showing a nice fallback
+         */
+        function handleImageError(img) {
+            const parent = img.parentElement;
+            if (!parent) return;
+
+            const isHeader = parent.classList.contains('header-icon');
+            const fallback = document.createElement('div');
+            fallback.className = 'logo-fallback';
+            fallback.innerHTML = 'H'; // Representing HadirQ
+
+            // Adjust styling if it's in header
+            if (isHeader) {
+                fallback.style.width = '24px';
+                fallback.style.height = '24px';
+                fallback.style.fontSize = '14px';
+            }
+
+            parent.replaceChild(fallback, img);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+
+            // Input filters
+            ['phone', 'otp'].forEach(id => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                });
+            });
+        });
+
+        function initApp() {
+            // Setup events
+            document.getElementById('send-otp-btn').onclick = handleSendOTP;
+            document.getElementById('verify-otp-btn').onclick = handleVerifyOTP;
+            document.getElementById('resend-otp-btn').onclick = handleSendOTP;
+
+            // Check session
+            const token = localStorage.getItem('parentToken');
+            if (token) verifySavedSession(token);
+        }
+
+        // --- AUTH LOGIC ---
+        function handleSendOTP() {
+            const phone = document.getElementById('phone').value.trim();
+            const nis = document.getElementById('nis').value.trim();
+
+            if (!phone || !nis) return showMsg('Lengkapi data Anda!', 'err');
+
+            const btn = document.getElementById('send-otp-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner"></div>Memproses...';
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Minta Kode OTP';
+                    if (res.status === 'success') {
+                        showMsg('Kode OTP telah dikirim!', 'ok');
+                        document.getElementById('login-form').classList.add('hidden');
+                        document.getElementById('otp-form').classList.remove('hidden');
+                        document.getElementById('otp').focus();
+                    } else {
+                        showMsg(res.message || 'Data tidak terdaftar', 'err');
+                    }
+                })
+                .withFailureHandler(err => {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Minta Kode OTP';
+                    showMsg('Sistem sibuk, coba lagi nanti', 'err');
+                })
+                .sendOTP(phone, nis);
+        }
+
+        function handleVerifyOTP() {
+            const phone = document.getElementById('phone').value.trim();
+            const nis = document.getElementById('nis').value.trim();
+            const otp = document.getElementById('otp').value.trim();
+
+            if (otp.length < 6) return showMsg('OTP harus 6 digit!', 'err');
+
+            const btn = document.getElementById('verify-otp-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loading-spinner"></div>Verifikasi...';
+
+            google.script.run
+                .withSuccessHandler(res => {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Masuk ke Dashboard';
+                    if (res.status === 'success') {
+                        localStorage.setItem('parentToken', res.token);
+                        loadDashboard(res.data, res.token);
+                    } else {
+                        showMsg(res.message || 'Kode OTP salah', 'err');
+                    }
+                })
+                .verifyOTP(phone, nis, otp);
+        }
+
+        function verifySavedSession(token) {
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.status === 'success') loadDashboard(res.data, token);
+                    else localStorage.removeItem('parentToken');
+                })
+                .verifyToken(token);
+        }
+
+        // --- DASHBOARD LOGIC ---
+        function loadDashboard(data, token) {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('dashboard-page').classList.remove('hidden');
+
+            // Populate Student Data
+            document.getElementById('student-name').textContent = data.nama;
+            document.getElementById('student-nis').textContent = data.nis;
+            document.getElementById('student-class').textContent = data.kelas;
+
+            // Load Real-time Data
+            google.script.run
+                .withSuccessHandler(res => {
+                    if (res.status === 'success') {
+                        if (res.data.presensiHariIni) updateTodayUI(res.data.presensiHariIni);
+                        if (res.data.statistik) updateStatsUI(res.data.statistik);
+                        if (res.data.riwayat) updateHistoryUI(res.data.riwayat);
+                        if (res.data.slides) updateSlidesUI(res.data.slides);
+                    }
+                })
+                .getDashboardData(token);
+        }
+
+        // Slider Logic
+        let slideIndex = 0;
+        let slideInterval = null;
+
+        function updateSlidesUI(slides) {
+            const container = document.getElementById('slider-container');
+            const wrapper = document.getElementById('info-slides');
+            const dotsContainer = document.getElementById('slider-dots');
+
+            if (!slides || slides.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            wrapper.innerHTML = slides.map(url => `
+                <div class="slide">
+                    <img src="${url}" alt="Info Madrasah" 
+                        onerror="this.src='https://placehold.co/600x400?text=Info+Madrasah'">
+                </div>
+            `).join('');
+
+            dotsContainer.innerHTML = slides.map((_, i) => `
+                <div class="dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></div>
+            `).join('');
+
+            startAutoSlide(slides.length);
+        }
+
+        function goToSlide(n) {
+            const wrapper = document.getElementById('info-slides');
+            const dots = document.querySelectorAll('.dot');
+            if (dots.length === 0) return;
+
+            slideIndex = n;
+            wrapper.style.transform = `translateX(-${n * 100}%)`;
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === n));
+        }
+
+        function startAutoSlide(count) {
+            if (slideInterval) clearInterval(slideInterval);
+            if (count <= 1) return;
+            slideInterval = setInterval(() => {
+                slideIndex = (slideIndex + 1) % count;
+                goToSlide(slideIndex);
+            }, 5000);
+        }
+
+        function updateTodayUI(p) {
+            const el = document.getElementById('today-status');
+            el.textContent = p.status || 'BELUM HADIR';
+            el.className = 'status-badge bg-' + (p.status ? p.status.toLowerCase() : 'empty');
+
+            document.getElementById('today-time').textContent = (p.jamMasuk || '-') + ' s/d ' + (p.jamPulang || '-');
+        }
+
+        function updateStatsUI(s) {
+            document.getElementById('stat-hadir').textContent = s.hadir || 0;
+            document.getElementById('stat-sakit').textContent = s.sakit || 0;
+            document.getElementById('stat-ijin').textContent = s.ijin || 0;
+            document.getElementById('stat-alpha').textContent = s.alpha || 0;
+        }
+
+        function updateHistoryUI(history) {
+            const body = document.getElementById('riwayat-body');
+            if (history.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 30px; color: var(--text-light);">Belum ada riwayat</td></tr>';
+                return;
+            }
+            body.innerHTML = history.map(row => `
+                <tr>
+                    <td>${row.tanggal}</td>
+                    <td><span class="status-badge bg-${row.status.toLowerCase()}">${row.status}</span></td>
+                    <td>${row.masuk}</td>
+                    <td>${row.pulang}</td>
+                    <td style="font-size: 10px; color: var(--text-light);">${row.ket}</td>
+                </tr>
+            `).join('');
+        }
+
+        function logout() {
+            localStorage.removeItem('parentToken');
+            location.reload();
+        }
+
+        function showMsg(txt, type) {
+            const el = document.getElementById('login-alert');
+            el.textContent = txt;
+            el.className = 'alert alert-' + type;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 4000);
+        }
+    </script>
+</body>
+
+</html>
